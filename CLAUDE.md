@@ -13,3 +13,7 @@ Five canonical triage roles, each using its default string. See `docs/agents/tri
 ### Domain docs
 
 Single-context — one `CONTEXT.md` + `docs/adr/` at the repo root. See `docs/agents/domain.md`.
+
+## Git
+
+Commit 直接進 `main` 分支，不要自動開 feature 分支。仍須排除執行期/lock 檔、不用 `git add .`、未經要求不 `git push`。
