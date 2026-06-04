@@ -17,7 +17,7 @@ public class ReplTests
         var outputs = new List<string>();
 
         Repl.Run(
-            readLine: InputsFrom("exit"),
+            readLine: InputsFrom("/exit"),
             write: outputs.Add,
             ask: _ => "answer");
 
@@ -30,7 +30,7 @@ public class ReplTests
         var outputs = new List<string>();
 
         Repl.Run(
-            readLine: InputsFrom("hello", "exit"),
+            readLine: InputsFrom("hello", "/exit"),
             write: outputs.Add,
             ask: _ => "world");
 
@@ -43,7 +43,7 @@ public class ReplTests
         var asked = new List<string>();
 
         Repl.Run(
-            readLine: InputsFrom("exit", "should-not-be-asked"),
+            readLine: InputsFrom("/exit", "should-not-be-asked"),
             write: _ => { },
             ask: prompt => { asked.Add(prompt); return "x"; });
 
@@ -61,9 +61,9 @@ public class ReplTests
     }
 
     [Theory]
-    [InlineData("EXIT")]
-    [InlineData("Exit")]
-    [InlineData("ExIt")]
+    [InlineData("/EXIT")]
+    [InlineData("/Exit")]
+    [InlineData("/ExIt")]
     public void Run_TreatsExitCaseInsensitively(string exitWord)
     {
         var asked = new List<string>();
@@ -82,7 +82,7 @@ public class ReplTests
         var asked = new List<string>();
 
         Repl.Run(
-            readLine: InputsFrom("", "   ", "exit"),
+            readLine: InputsFrom("", "   ", "/exit"),
             write: _ => { },
             ask: prompt => { asked.Add(prompt); return "x"; });
 
@@ -95,7 +95,7 @@ public class ReplTests
         var outputs = new List<string>();
 
         Repl.Run(
-            readLine: InputsFrom("boom", "ok", "exit"),
+            readLine: InputsFrom("boom", "ok", "/exit"),
             write: outputs.Add,
             ask: prompt =>
             {

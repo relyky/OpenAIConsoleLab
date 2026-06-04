@@ -16,7 +16,7 @@ Status: ready-for-agent
 - 保留既有的 Content 防呆、`Temperature = 0.7`、deployment 常數。
 - `Program.cs` 串接不變（仍是 `Settings → OpenAIResponder → Repl.Run`）。
 
-> 此切片不含 `clear` 指令——由 issue 04 接手。
+> 此切片不含 `/clear` 指令——由 issue 04 接手。
 
 ## Acceptance criteria
 

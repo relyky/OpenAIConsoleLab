@@ -10,13 +10,13 @@ public static class Repl
         Action<string> write,
         Func<string, string> ask)
     {
-        write("輸入問題並按 Enter（輸入 exit 離開）：");
+        write("輸入問題並按 Enter（輸入 /exit 離開）：");
 
         while (true)
         {
             string? input = readLine();
 
-            if (input is null || input.Equals("exit", StringComparison.OrdinalIgnoreCase))
+            if (input is null || input.Equals("/exit", StringComparison.OrdinalIgnoreCase))
                 break;
 
             if (string.IsNullOrWhiteSpace(input))
