@@ -1,3 +1,4 @@
 <Solution>
+  <Project Path="OpenAIConsoleLab.Tests/OpenAIConsoleLab.Tests.csproj" />
   <Project Path="OpenAIConsoleLab/OpenAIConsoleLab.csproj" />
 </Solution>
