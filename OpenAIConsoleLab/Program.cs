@@ -16,4 +16,5 @@ OpenAIResponder responder = new(settings.Endpoint, settings.ApiKey);
 Repl.Run(
     readLine: Console.ReadLine,
     write: Console.WriteLine,
-    ask: responder.Ask);
+    ask: responder.Ask,
+    reset: responder.Reset);

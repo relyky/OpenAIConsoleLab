@@ -8,9 +8,10 @@ public static class Repl
     public static void Run(
         Func<string?> readLine,
         Action<string> write,
-        Func<string, string> ask)
+        Func<string, string> ask,
+        Action reset)
     {
-        write("輸入問題並按 Enter（輸入 /exit 離開）：");
+        write("輸入問題並按 Enter（/clear 清空對話、/exit 離開）：");
 
         while (true)
         {
@@ -18,6 +19,13 @@ public static class Repl
 
             if (input is null || input.Equals("/exit", StringComparison.OrdinalIgnoreCase))
                 break;
+
+            if (input.Equals("/clear", StringComparison.OrdinalIgnoreCase))
+            {
+                reset();
+                write("已清空對話");
+                continue;
+            }
 
             if (string.IsNullOrWhiteSpace(input))
                 continue;

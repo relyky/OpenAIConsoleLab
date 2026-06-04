@@ -19,7 +19,8 @@ public class ReplTests
         Repl.Run(
             readLine: InputsFrom("/exit"),
             write: outputs.Add,
-            ask: _ => "answer");
+            ask: _ => "answer",
+            reset: () => { });
 
         Assert.NotEmpty(outputs);
     }
@@ -32,7 +33,8 @@ public class ReplTests
         Repl.Run(
             readLine: InputsFrom("hello", "/exit"),
             write: outputs.Add,
-            ask: _ => "world");
+            ask: _ => "world",
+            reset: () => { });
 
         Assert.Contains("[ASSISTANT]: world", outputs);
     }
@@ -45,7 +47,8 @@ public class ReplTests
         Repl.Run(
             readLine: InputsFrom("/exit", "should-not-be-asked"),
             write: _ => { },
-            ask: prompt => { asked.Add(prompt); return "x"; });
+            ask: prompt => { asked.Add(prompt); return "x"; },
+            reset: () => { });
 
         Assert.Empty(asked);
     }
@@ -57,7 +60,8 @@ public class ReplTests
         Repl.Run(
             readLine: () => null,
             write: _ => { },
-            ask: _ => "x");
+            ask: _ => "x",
+            reset: () => { });
     }
 
     [Theory]
@@ -71,7 +75,8 @@ public class ReplTests
         Repl.Run(
             readLine: InputsFrom(exitWord, "should-not-be-asked"),
             write: _ => { },
-            ask: prompt => { asked.Add(prompt); return "x"; });
+            ask: prompt => { asked.Add(prompt); return "x"; },
+            reset: () => { });
 
         Assert.Empty(asked);
     }
@@ -84,7 +89,8 @@ public class ReplTests
         Repl.Run(
             readLine: InputsFrom("", "   ", "/exit"),
             write: _ => { },
-            ask: prompt => { asked.Add(prompt); return "x"; });
+            ask: prompt => { asked.Add(prompt); return "x"; },
+            reset: () => { });
 
         Assert.Empty(asked);
     }
@@ -102,10 +108,85 @@ public class ReplTests
                 if (prompt == "boom")
                     throw new InvalidOperationException("kaboom");
                 return "fine";
-            });
+            },
+            reset: () => { });
 
         Assert.Contains("[ERROR]: kaboom", outputs);
         // 錯誤後仍繼續處理下一句 → 沒中斷整個 REPL
         Assert.Contains("[ASSISTANT]: fine", outputs);
+    }
+
+    [Fact]
+    public void Run_CallsReset_OnClearCommand()
+    {
+        int resetCount = 0;
+
+        Repl.Run(
+            readLine: InputsFrom("/clear", "/exit"),
+            write: _ => { },
+            ask: _ => "x",
+            reset: () => resetCount++);
+
+        Assert.Equal(1, resetCount);
+    }
+
+    [Fact]
+    public void Run_DoesNotCallAsk_OnClearCommand()
+    {
+        var asked = new List<string>();
+
+        Repl.Run(
+            readLine: InputsFrom("/clear", "/exit"),
+            write: _ => { },
+            ask: prompt => { asked.Add(prompt); return "x"; },
+            reset: () => { });
+
+        Assert.Empty(asked);
+    }
+
+    [Fact]
+    public void Run_PrintsConfirmation_OnClearCommand()
+    {
+        var outputs = new List<string>();
+
+        Repl.Run(
+            readLine: InputsFrom("/clear", "/exit"),
+            write: outputs.Add,
+            ask: _ => "x",
+            reset: () => { });
+
+        Assert.Contains("已清空對話", outputs);
+    }
+
+    [Theory]
+    [InlineData("/CLEAR")]
+    [InlineData("/Clear")]
+    [InlineData("/ClEaR")]
+    public void Run_TreatsClearCaseInsensitively(string clearWord)
+    {
+        int resetCount = 0;
+
+        Repl.Run(
+            readLine: InputsFrom(clearWord, "/exit"),
+            write: _ => { },
+            ask: _ => "x",
+            reset: () => resetCount++);
+
+        Assert.Equal(1, resetCount);
+    }
+
+    [Fact]
+    public void Run_ContinuesAfterClear()
+    {
+        var outputs = new List<string>();
+
+        Repl.Run(
+            readLine: InputsFrom("/clear", "hi", "/exit"),
+            write: outputs.Add,
+            ask: prompt => prompt == "hi" ? "answered" : "x",
+            reset: () => { });
+
+        // /clear 後仍處理下一句 → 沒中斷迴圈
+        Assert.Contains("[ASSISTANT]: answered", outputs);
     }
 }
