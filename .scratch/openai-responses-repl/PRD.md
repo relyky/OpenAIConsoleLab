@@ -30,7 +30,7 @@ Status: ready-for-agent
 
 **模組切分**
 
-- **`OpenAIResponder`（深模組）**：封裝 OpenAI SDK 的所有細節——以 `ApiKeyCredential` + `OpenAIClientOptions.Endpoint` 建立 `OpenAIClient`、取得 `ResponsesClient`、組 `CreateResponseOptions`、呼叫 `CreateResponse`、抽出輸出文字。對外介面極簡：給一個 prompt 字串，回傳模型答案字串（例如 `string Ask(string prompt)`）。`#pragma warning disable/restore OPENAI001` 與 deployment 常數、`Temperature` 設定都收在此模組內。建構時接收 endpoint 與 api key（由 `Program` 從環境變數讀好後傳入）。
+- **`OpenAIResponder`（深模組）**：封裝 Azure OpenAI SDK 的所有細節——以 `AzureKeyCredential` 建立 `AzureOpenAIClient`、取得 `ChatClient`、組 `ChatCompletionOptions`、呼叫 `CompleteChat`、抽出輸出文字。每次呼叫附固定 system message（繁中助手指示）+ 單句 user prompt，不累積上下文。對外介面極簡：給一個 prompt 字串，回傳模型答案字串（例如 `string Ask(string prompt)`）。deployment 常數、`Temperature` 設定都收在此模組內。建構時接收 endpoint 與 api key（由 `Program` 從環境變數讀好後傳入）。
 - **REPL 殼層（`Program.cs`）**：負責讀環境變數、建立 `OpenAIResponder`、印操作提示、`while` 迴圈讀 `Console.ReadLine()`、判斷 `exit` / 空輸入、`try/catch` 包住 `Ask()` 呼叫並在失敗時印 `[ERROR]: {message}` 後 `continue`、印出 `[ASSISTANT]: {answer}`。此層為 I/O 殼，不做業務邏輯。
 
 **認證與機密**
@@ -42,19 +42,19 @@ Status: ready-for-agent
 
 | 變數名稱 | 用途 |
 | --- | --- |
-| `AZURE_OPENAI_ENDPOINT` | Azure OpenAI v1 endpoint base URL（形如 `https://<resource>.openai.azure.com/openai/v1/`） |
+| `AZURE_OPENAI_ENDPOINT` | Azure OpenAI 資源根 endpoint（形如 `https://<resource>.openai.azure.com/`；`AzureOpenAIClient` 吃根格式，不帶 `/openai/v1/`） |
 | `AZURE_OPENAI_API_KEY` | API key（機密） |
 
 **呼叫行為**
 
-- **同步** 呼叫 `CreateResponse`（非 async），貼合使用者原範例。
-- 每次呼叫**獨立、不累積對話上下文**。
+- **同步** 呼叫 `CompleteChat`（非 async）。
+- 每次呼叫**獨立、不累積對話上下文**；但每次都附固定 system message（繁中助手指示）。
 - deployment 名稱**寫死成常數**（預設 `gpt-5.2`，實作時需與實際 Azure deployment 對齊）。
-- `Temperature = 0.7`。
+- `Temperature = 0.7`（若 deployment 模型不支援自訂 temperature 而回 400，再回頭調整）。
 
 **套件**
 
-- 只新增 `OpenAI` NuGet 套件（含 `OpenAI.Responses`）。**不裝** `Azure.Identity`。
+- 使用 `Azure.AI.OpenAI`（帶入 `AzureOpenAIClient`、`ChatClient` 與 `OpenAI.Chat.*`）。**不裝** `Azure.Identity`。
 
 ## Testing Decisions
 
